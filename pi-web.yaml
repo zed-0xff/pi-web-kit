@@ -12,14 +12,15 @@ args:
     description: "@jmfederico/pi-web npm version (or `latest`)"
     buildArg: PI_WEB_VERSION
 
-  # Create-phase arg, delivered to the container as PI_WEB_USER. (Not expanded
-  # into the hook's `user:`: a whole-value reference adopts its type, so "1000"
-  # would become a number and fail the string field.)
+  # Create-phase arg, delivered as PI_WEB_USER_ARG. (Not expanded into the
+  # hook's `user:`: a whole-value reference adopts its type, so "1000" would
+  # become a number and fail the string field.) An explicit PI_WEB_USER
+  # environment variable takes precedence; see the startup hook.
   user:
-    default: "agent"
-    pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]*$'
-    env: PI_WEB_USER
-    description: User (name or uid) the PI WEB daemons run as; default `agent`
+    default: ""
+    pattern: '^([A-Za-z0-9_][A-Za-z0-9_.-]*)?$'
+    env: PI_WEB_USER_ARG
+    description: User (name or uid) the PI WEB daemons run as; default `agent`. The PI_WEB_USER env var overrides it.
 
 capabilities:
   # Container port; the host side is allocated by the runtime (see README).
@@ -35,10 +36,10 @@ capabilities:
         # No systemd in the sandbox, so run the two processes `pi-web install`
         # would have registered as services: the session daemon (owns agent
         # work and terminals) and the web/API server.
-        # Runs as root only to switch to PI_WEB_USER; the daemons themselves run
-        # as that user, with its HOME (and so its ~/.pi credentials).
-        - command: [sh, -c, "exec su \"$PI_WEB_USER\" -s /bin/sh -c 'exec /opt/pi-web/bin/start.sh' > /tmp/pi-web.log 2>&1"]
+        # Runs as root only to switch user; the daemons themselves run as
+        # PI_WEB_USER, else the `user` arg, else `agent`, with that user's HOME.
+        - command: [sh, -c, "u=\"${PI_WEB_USER:-${PI_WEB_USER_ARG:-agent}}\"; exec su \"$u\" -s /bin/sh -c 'exec /opt/pi-web/bin/start.sh' > /tmp/pi-web.log 2>&1"]
           user: "0"
           background: true
-          env: [WORKSPACE_DIR, PI_WEB_USER]
-          description: Start PI WEB (sessiond + web server) in the background as PI_WEB_USER
+          env: [WORKSPACE_DIR, PI_WEB_USER, PI_WEB_USER_ARG]
+          description: Start PI WEB (sessiond + web server) in the background as the selected user

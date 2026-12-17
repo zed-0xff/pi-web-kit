@@ -36,3 +36,7 @@ kits:
 ```
  The user's own `~/.pi` holds the Pi
 credentials PI WEB will use.
+
+The `PI_WEB_USER` environment variable also works and takes precedence over the
+arg: `sbx run … -e PI_WEB_USER=root …`, or `env: {PI_WEB_USER: root}` in
+`sbxenv.yaml`. Precedence: `PI_WEB_USER` env, then the `user` arg, then `agent`.
