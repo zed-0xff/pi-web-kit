@@ -36,9 +36,9 @@ capabilities:
         # No systemd in the sandbox, so run the two processes `pi-web install`
         # would have registered as services: the session daemon (owns agent
         # work and terminals) and the web/API server.
-        # Runs as root only to switch user; the daemons themselves run as
-        # PI_WEB_USER, else the `user` arg, else `agent`, with that user's HOME.
-        - command: [sh, -c, "u=\"${PI_WEB_USER:-${PI_WEB_USER_ARG:-agent}}\"; exec su \"$u\" -s /bin/sh -c 'exec /opt/pi-web/bin/start.sh' > /tmp/pi-web.log 2>&1"]
+        # Runs as root to switch user; the daemons run as PI_WEB_USER, else the
+        # `user` arg, else `agent`. See launch.sh (waits up to 60s for the user).
+        - command: [/opt/pi-web/bin/launch.sh]
           user: "0"
           background: true
           env: [WORKSPACE_DIR, PI_WEB_USER, PI_WEB_USER_ARG]

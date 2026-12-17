@@ -26,8 +26,8 @@ for b in pi-web pi-web-server pi-web-sessiond; do
 done
 EOF2
 
-COPY start.sh /out/opt/pi-web/bin/start.sh
-RUN chmod 0755 /out/opt/pi-web/bin/start.sh
+COPY start.sh launch.sh /out/opt/pi-web/bin/
+RUN chmod 0755 /out/opt/pi-web/bin/start.sh /out/opt/pi-web/bin/launch.sh
 
 FROM scratch
 COPY --from=build /out /
