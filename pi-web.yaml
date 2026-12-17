@@ -1,0 +1,33 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: PI WEB
+description: Runs PI WEB (@jmfederico/pi-web), a browser UI for the Pi Coding Agent, on port 8504 inside the sandbox. Layer it onto the pi sandbox so the UI shares Pi's credentials and the sandbox workspace.
+
+kind: mixin
+
+args:
+  version:
+    default: "latest"
+    pattern: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
+    description: "@jmfederico/pi-web npm version (or `latest`)"
+    buildArg: PI_WEB_VERSION
+
+capabilities:
+  # Container port; the host side is allocated by the runtime (see README).
+  - type: com.docker.sandbox/port@1
+    config:
+      name: pi-web
+      container: 8504
+      transport: tcp
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        # No systemd in the sandbox, so run the two processes `pi-web install`
+        # would have registered as services: the session daemon (owns agent
+        # work and terminals) and the web/API server.
+        - command: [sh, -c, "exec /opt/pi-web/bin/start.sh > /tmp/pi-web.log 2>&1"]
+          user: "1000"
+          background: true
+          env: [WORKSPACE_DIR]
+          description: Start PI WEB (sessiond + web server) in the background
