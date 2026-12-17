@@ -16,3 +16,23 @@ Built on the `pi` image, so it reuses its Node and Pi install (verified: serves 
 Needs an `sbx` release candidate/nightly (kit format v3). Build check:
 `docker buildx build ./pi-web`. PI WEB has no authentication; do not expose the
 host port beyond localhost. Pin the version with the `version` arg.
+
+## Choosing the user
+
+The daemons run as `agent` by default. Set the `user` kit arg (name or uid; it
+must exist in the sandbox) to change it:
+
+```console
+sbx run docker.io/sbx/pi:latest --kit <kit> --kit-arg user=root /path/to/workspace
+```
+
+In `sbxenv.yaml`:
+
+```yaml
+kits:
+  - source: git+https://github.com/zed-0xff/pi-web-kit.git#ref=main
+    args:
+      user: root
+```
+ The user's own `~/.pi` holds the Pi
+credentials PI WEB will use.
